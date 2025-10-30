@@ -701,7 +701,7 @@ static void decodeIR(uint32_t code)
 void initIR()
 {
   if (irEnabled > 0) {
-    irrecv = new IRrecv(irPin);
+    irrecv = new IRrecv(irPin, 200);
     if (irrecv) irrecv->enableIRIn();
   } else irrecv = nullptr;
 }
@@ -724,12 +724,13 @@ void handleIR()
     irCheckedTime = currentTime;
     if (irrecv->decode(&results)) {
       if (results.value != 0 && serialCanTX) { // only print results if anything is received ( != 0 )
-        Serial.printf_P(PSTR("IR recv: 0x%lX\n"), (unsigned long)results.value);
+        Serial.printf_P(PSTR("IR recv: 0x%llX 0x%lX 0x%lX\n"), (unsigned long long)results.value, (unsigned long)results.decode_type, (unsigned long)results.address);
       }
-      if (results.value != 0 && results.value != 0xFFFFFFFF) { // 0xFFFFFFFF = key held down (repeat)
-        lastIRCode = results.value;
+      uint32_t code = (results.decode_type == MAGIQUEST) ? results.address : results.value;
+      if (code != 0 && code != 0xFFFFFFFF) { // 0xFFFFFFFF = key held down (repeat)
+        lastIRCode = code;
       }
-      decodeIR(results.value);
+      decodeIR(code);
       irrecv->resume();
     }
   }

@@ -9,6 +9,18 @@ on:
         type: boolean
         default: false
 
+  push:
+    branches:
+      - lwalkera/*
+
+  workflow_dispatch:
+    inputs:
+      # Optional: Define inputs for your workflow
+      branch_name:
+        description: 'Branch to run the workflow on'
+        required: true
+        type: string
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
